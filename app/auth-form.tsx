@@ -21,7 +21,11 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       });
       const payload = await response.json();
       if (!response.ok) { setError(payload.error ?? "Unable to continue. Please try again."); return; }
-      if (registering) setSuccess("Your account is registered and waiting for administrator approval.");
+      if (registering) {
+        setSuccess("Your account is registered and waiting for administrator approval. You can sign in after an administrator approves it.");
+        event.currentTarget.reset();
+        return;
+      }
       router.replace("/");
       router.refresh();
     } catch {

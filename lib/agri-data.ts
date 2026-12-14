@@ -36,13 +36,17 @@ export function getPool() {
   if (!["postgres:", "postgresql:"].includes(parsed.protocol) || !parsed.hostname || parsed.pathname.length < 2) {
     throw new Error("DATABASE_URL must be a PostgreSQL URI with a host and database name.");
   }
+  if (parsed.searchParams.has("sslmode") && !parsed.searchParams.has("uselibpqcompat")) {
+    parsed.searchParams.set("uselibpqcompat", "true");
+  }
+  const compatibleConnectionString = parsed.toString();
   if (global.agriIsokoPool && global.agriIsokoPoolUrl !== connectionString) {
     void global.agriIsokoPool.end().catch(() => undefined);
     global.agriIsokoPool = undefined;
   }
   if (!global.agriIsokoPool) {
     global.agriIsokoPool = new Pool({
-      connectionString,
+      connectionString: compatibleConnectionString,
       max: 5,
       connectionTimeoutMillis: 5000,
       idleTimeoutMillis: 10000,
