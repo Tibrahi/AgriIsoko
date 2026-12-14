@@ -49,7 +49,10 @@ export default function AdminDataManager({ initialEntity = "crops" }: { initialE
   }, [page]);
 
   useEffect(() => {
-    void load(entity, page);
+    const timeout = window.setTimeout(() => {
+      void load(entity, page);
+    }, 0);
+    return () => window.clearTimeout(timeout);
   }, [entity, page, load]);
 
   function startEdit(row: RecordRow) {

@@ -31,7 +31,7 @@ export default function MyRecordsManager({roles,initialKind,onlyKind=false}:{rol
   const config=configs[kind];
   const linkedValuesReady=config.fields.every(field=>!field.required||!field.ref||(data[field.ref] as Option[]).length>0);
   const load=useCallback(async()=>{setLoading(true);setDataReady(false);setError("");try{const params=new URLSearchParams({kind,page:String(page)});const response=await fetch(`/api/user/records?${params}`,{cache:"no-store"});const result=await response.json();if(!response.ok)throw new Error(result.error??"Could not load your records.");setData(result);setDataReady(true);}catch(e){setError(e instanceof Error?e.message:"Could not load your records.");}finally{setLoading(false);}},[kind,page]);
-  useEffect(()=>{void load();},[load]);
+  useEffect(()=>{const timeout=window.setTimeout(()=>{void load();},0);return()=>window.clearTimeout(timeout);},[load]);
   function changeKindText(value:string){setKindText(value);const next=kinds.find(k=>configs[k].label.toLocaleLowerCase()===value.trim().toLocaleLowerCase()||k.toLocaleLowerCase()===value.trim().toLocaleLowerCase());if(next){setKind(next);setPage(1);setForm(initial(next));setEditing(null);setError("");setMessage("");}}
   function edit(row:Row){setEditing(row);setForm(Object.fromEntries(config.fields.map(f=>{const value=row[f.name];if(f.ref&&value!=null){const ref=data[f.ref] as Option[];return[f.name,ref.find(o=>o.id===String(value))?.label??""]}return[f.name,value==null?"":String(value).slice(0,f.type==="date"?10:undefined)]})));setMessage("");setError("");}
   function cancelEdit(){setEditing(null);setForm(initial(kind));}
